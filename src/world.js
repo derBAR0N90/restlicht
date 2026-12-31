@@ -13,17 +13,20 @@ export class World{
  cell(x,z){const a=clamp((x+HALF)/CS|0,0,NC-1),b=clamp((z+ZH)/CS|0,0,NC-1);return this.cells[b*NC+a]}
  // ---- Bau-Raster (2 m): Fundament, Boden, Decke, Dach und Treppe je Feld
  ck(x,z){return(Math.floor(x/2)+2000)*8192+Math.floor(z/2)+2000}
- cellsOf(o){const b=OBJ[o.t].b;if(b==='stair'){const s=Math.sin(o.r),c=Math.cos(o.r);return[[o.x-s,o.z-c],[o.x+s,o.z+c]]}return b==='cell'?[[o.x,o.z]]:[]}
+ cellsOf(o){const b=OBJ[o.t].b;if(b==='stair'&&!OBJ[o.t].turn){const s=Math.sin(o.r),c=Math.cos(o.r);return[[o.x-s,o.z-c],[o.x+s,o.z+c]]}return b==='cell'||b==='stair'?[[o.x,o.z]]:[]}
  rec(x,z){return this.cm.get(this.ck(x,z))||[]}
  slot(x,z,sl,lv){for(const o of this.rec(x,z))if(OBJ[o.t].sl===sl&&(lv===undefined||(o.lv||0)===lv))return o;return null}
  up(x,z){return!!(this.slot(x,z,'deck')||this.slot(x,z,'stair'))}
  cover(x,z,sl){for(const o of this.rec(x,z))if(OBJ[o.t].sl===sl){if(!OBJ[o.t].tri)return o;const[a,b]=this.local(o,{},x,z);if(a+b<.2)return o}return null}
- stairAt(x,z){for(const o of this.rec(x,z))if(OBJ[o.t].sl==='stair'){const l=this.local(o,{},x,z);if(Math.abs(l[0])<.95&&Math.abs(l[1])<=2)return[o,clamp((l[1]+2)/4)]}return null}
+ stairAt(x,z){for(const o of this.rec(x,z))if(OBJ[o.t].sl==='stair'){const l=this.local(o,{},x,z);if(OBJ[o.t].turn)return[o,clamp(Math.atan2(l[1]+1,1-l[0])/(Math.PI/2))];if(Math.abs(l[0])<.95&&Math.abs(l[1])<=2)return[o,clamp((l[1]+2)/4)]}return null}
  near1(x,z){let b=null,bd=30;for(const o of this.stairs){const d=hyp(o.x-x,o.z-z);if(d<bd){bd=d;b=o}}return b}
- onStair(o,l){return[o.x+Math.sin(o.r)*l,o.z+Math.cos(o.r)*l]}
+ // Punkt auf der Lauflinie: l=-2 unten, l=2 oben, darüber hinaus geradeaus weiter
+ onStair(o,l){if(OBJ[o.t].turn){const a=clamp((l+2)/4)*Math.PI/2,r=1.02,x=1-Math.cos(a)*r+Math.max(0,l-2),z=-1+Math.sin(a)*r+Math.min(0,l+2),c=Math.cos(o.r),s=Math.sin(o.r);return[o.x+x*c+z*s,o.z-x*s+z*c]}return[o.x+Math.sin(o.r)*l,o.z+Math.cos(o.r)*l]}
+ // nächstes Ziel für jemanden, der über Treppe o hinauf (up) oder hinunter will
+ stairGoal(o,e,up){const[x,z]=this.local(o,{},e.x,e.z);if(OBJ[o.t].turn){const t=e.os?this.stairAt(e.x,e.z):null;if(t)return this.onStair(o,-2+t[1]*4+(up?1.3:-1.3));return this.onStair(o,up?z<-.9&&Math.abs(x)<.5?-1:-2.6:x>.9&&Math.abs(z)<.5?1:2.6)}return this.onStair(o,up?e.os?2.8:-1:e.os?-1.6:Math.abs(x)<.55&&z>1.9?0:2.6)}
  roofed(x,z,lv=0){return!!(this.slot(x,z,'roof',lv?1:undefined)||!lv&&this.slot(x,z,'deck'))}
  // Etage und Höhe einer Figur nachführen
- level(e,dt){let y=0,s=this.stairs.size?this.stairAt(e.x,e.z):null;if(s&&!e.lv&&!e.os&&s[1]>.55)s=null;if(s){e.os=s[0];e.lv=s[1]>.5?1:0;y=s[1]*LV}else{e.os=null;if(e.lv&&!this.cover(e.x,e.z,'deck'))e.lv=0;y=e.lv?LV:this.cm.size&&this.cover(e.x,e.z,'found')?FH:0}e.y=(e.y||0)+clamp(y-(e.y||0),-8*dt,8*dt)}
+ level(e,dt){let y=0,s=this.stairs.size?this.stairAt(e.x,e.z):null;if(s&&!e.lv&&!e.os&&s[1]>.55)s=null;if(s){e.os=s[0];e.lv=s[1]>.5?1:0;y=Math.max(s[1]*LV,s[1]<.1&&this.cover(e.x,e.z,'found')?FH:0)}else{e.os=null;if(e.lv&&!this.cover(e.x,e.z,'deck'))e.lv=0;y=e.lv?LV:this.cm.size&&this.cover(e.x,e.z,'found')?FH:0}e.y=(e.y||0)+clamp(y-(e.y||0),-8*dt,8*dt)}
  oy(o){return(o.lv?LV:0)+(o.fy||0)}
  // Kollisionskörper eines Objekts in Weltkoordinaten
  cols(o){const d=OBJ[o.t];let l=d.cs;if(d.door){l=d.b?d.cs:[];if(!o.open)l=l.concat(d.b?[d.lc]:d.cs)}return l}

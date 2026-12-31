@@ -28,6 +28,8 @@ export class Geo{
  box(w,h,d,col,x=0,y=0,z=0,o={}){const m=Math.min(w,h,d),b=o.b??Math.min(.035,m*.28);
   return this.add(m<.07||b===0?new T.BoxGeometry(w,h,d):new RoundedBoxGeometry(w,h,d,o.seg||this.seg||1,b),col,x,y+h/2,z,o)}
  cyl(r1,r2,h,col,x=0,y=0,z=0,o={}){return this.add(new T.CylinderGeometry(r1,r2,h,o.n||10,o.hs||1),col,x,y+h/2,z,o)}
+ // Prisma über einem Vieleck [x,z], gegen den Uhrzeigersinn oder im Uhrzeigersinn
+ prism(q,h,col,y=0,o={}){const c=[],n=q.length;let A=0;for(let i=0;i<n;i++){const a=q[i],b=q[(i+1)%n];A+=a[0]*b[1]-b[0]*a[1]}if(A>0)q=[...q].reverse();for(let i=1;i<n-1;i++)c.push(q[0],q[i],q[i+1]);const p=c.flatMap(v=>[v[0],h,v[1]]);for(let i=1;i<n-1;i++)for(const v of[q[0],q[i+1],q[i]])p.push(v[0],0,v[1]);for(let i=0;i<n;i++){const a=q[i],b=q[(i+1)%n];p.push(a[0],0,a[1],b[0],0,b[1],b[0],h,b[1],a[0],0,a[1],b[0],h,b[1],a[0],h,a[1])}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.computeVertexNormals();return this.add(g,col,0,y,0,o)}
  sph(r,col,x=0,y=0,z=0,o={}){return this.add(new T.SphereGeometry(r,o.n||12,o.m||8),col,x,y,z,o)}
  ico(r,col,x=0,y=0,z=0,o={}){const s=this.r()*99,k=o.rough??.25,g=new T.IcosahedronGeometry(r,o.det??1);
   return this.add(g,col,x,y,z,{flat:true,...o,warp:v=>{const n=vnoise(v.x/r*1.3+s,v.y/r*1.3+v.z/r*1.9+s);v.multiplyScalar(1+(n-.5)*k*2)}})}

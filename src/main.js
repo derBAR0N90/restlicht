@@ -88,6 +88,7 @@ function snap(){const B=G.build,d=OBJ[B.type];let x=I.wx0??p.x,z=I.wz0??p.z;if(I
  if(d.b==='edge'&&B.pin)snapEdge(x,z,cx,cz);
  else if(d.b==='edge'){const vx=Math.round(x/2)*2,hz=Math.round(z/2)*2;if(Math.abs(z-hz)+Math.abs(x-cx)*.4<=Math.abs(x-vx)+Math.abs(z-cz)*.4){B.x=cx;B.z=hz;B.r=0}else{B.x=vx;B.z=cz;B.r=PI/2}}
  else if(d.b==='cell'){B.x=cx;B.z=cz;B.r=d.sl==='diag'?PI/4+(B.rot%2)*PI/2:(B.rot%(d.q||2))*PI/2}
+ else if(d.turn){B.x=cx;B.z=cz;B.r=(B.rot%4)*PI/2}
  else if(d.b==='stair'){B.r=(B.rot%4)*PI/2;if(B.rot%2){B.x=Math.round(x/2)*2;B.z=cz}else{B.x=cx;B.z=Math.round(z/2)*2}}
  else{B.x=Math.round(x*2)/2;B.z=Math.round(z*2)/2;B.r=B.rot*PI/4}
  const X=B.x,Z=B.z,si=Math.sin(B.r),co=Math.cos(B.r);B.rep=null;B.why='';B.fy=0;
