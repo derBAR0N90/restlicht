@@ -66,7 +66,7 @@ function findFocus(){let b=null,bs=9;const fx=Math.sin(p.yaw),fz=Math.cos(p.yaw)
 // ---------- Bauen ----------
 const ghost=new T.Mesh(undefined,ghostMat());ghost.visible=false;ghost.renderOrder=5;sc.add(ghost);
 G.toggleBuild=v=>{const B=G.build;if(p.dead||ui.dlg||ui.title)return;v??=!B.on;if(v&&ui.tab)ui.open(null);B.on=v;if(v){B.mode='place';G.setBuild(B.type||'b_fire')}else ghost.visible=false;ui.bar()};
-G.setBuild=t=>{G.build.type=t;G.build.gt=null;ui.bar()};
+G.setBuild=t=>{G.build.type=t;G.build.pin=0;G.build.gt=null;ui.bar()};
 const baseOf=t=>OBJ[t].base||t;
 // Haltbarkeit eines Bauteils: Fähigkeit und Fundament zählen mit
 const maxHp=(t,x,z,r,lv)=>{const d=OBJ[t],si=Math.sin(r)*.5,co=Math.cos(r)*.5,fnd=!lv&&(d.b==='edge'&&(W.cover(x+si,z+co,'found')||W.cover(x-si,z-co,'found'))||d.sl==='diag'&&W.slot(x,z,'found'));return Math.round(d.hp*(1+p.sk.hand*.2)*(fnd?1.4:1))};
@@ -75,10 +75,18 @@ const MATN={stone:'Stein',metal:'Metall'};
 function upInfo(o){const m=G.build.up,ch=CHAIN[baseOf(o.t)],d=OBJ[o.t];if(!ch)return{why:d.n+' lässt sich nicht aufwerten.'};const t=ch.find(k=>OBJ[k].m===m);if(!t)return{why:`${d.n} gibt es nicht aus ${MATN[m]}.`};if(OBJ[t].tier<=d.tier)return{why:`${d.n}: schon ${o.t===t?'aufgewertet':'besser ausgebaut'}.`};return{t,cost:COST[t],ok:!!G.sand||inv().has(COST[t])}}
 function upgrade(o){const u=upInfo(o);if(!u.t)return ui.toast(u.why,'bad');if(!u.ok)return ui.toast('Dafür fehlt Material.','bad');if(!G.sand)inv().pay(u.cost);if(OBJ[o.t].tier)give(o,COST[o.t],.5);
  const mh=maxHp(u.t,o.x,o.z,o.r,o.lv),e={p:1,hp:mh,mh,lv:o.lv,fy:o.fy,open:o.open,cont:o.cont};W.unlink(o);const n=G.addObj(u.t,o.x,o.z,o.r,e);if(OBJ[u.t].store)ensureCont(n);W.vc=[1e9,1e9];W.wobble(n,1,0,.7);G.audio.play('build');G.ent.burst(n.x,.6+W.oy(n),n.z,OBJ[u.t].m,14,2.5);p.gain(4);G.ev('upgrade',u.t)}
-const WALLY=d=>d.b==='edge'||d.sl==='diag';
+const WALLY=d=>d.b==='edge'||d.sl==='diag',half=d=>d.sl==='diag'?1.41:1;
+// Drehen in 45-Grad-Schritten. Wandteile richten sich nach der Rasterkante, bis man sie das erste Mal dreht
+G.rotB=()=>{const B=G.build;if(B.mode==='place'&&OBJ[B.type]?.b==='edge'&&!B.pin){B.pin=1;B.rot=Math.round((B.r||0)/(PI/4))}B.rot=(B.rot+1)%8};
+// gedrehtes Wandteil: Enden rasten an Enden vorhandener Wände ein, sonst am Raster
+function snapEdge(x,z,cx,cz){const B=G.build,r=B.r=B.rot*PI/4,c=Math.cos(r),s=Math.sin(r);let b=1e9;const tryAt=(X,Z,bo)=>{const q=hyp(X-x,Z-z)-bo;if(q<b){b=q;B.x=X;B.z=Z}},ends=(X,Z,bo)=>{tryAt(X+c,Z-s,bo);tryAt(X-c,Z+s,bo)};
+ if(B.rot%2)for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)ends(Math.round(x/2)*2+i*2,Math.round(z/2)*2+j*2,0);else if(B.rot%4)tryAt(Math.round(x/2)*2,cz,0);else tryAt(cx,Math.round(z/2)*2,0);
+ W.near(x,z,3,o=>{const e=OBJ[o.t];if(!o.p||!WALLY(e)||(o.lv||0)!==p.lv)return;const h=half(e),u=Math.cos(o.r)*h,v=Math.sin(o.r)*h;for(const k of[1,-1]){const X=o.x+u*k,Z=o.z-v*k;if(hyp(X-x,Z-z)<2.4)ends(X,Z,Math.abs(X/2-Math.round(X/2))+Math.abs(Z/2-Math.round(Z/2))>.05?.6:.3)}});
+ B.x=Math.round(B.x*1e4)/1e4;B.z=Math.round(B.z*1e4)/1e4}
 function snap(){const B=G.build,d=OBJ[B.type];let x=I.wx0??p.x,z=I.wz0??p.z;if(I.touch){x=p.x+Math.sin(p.yaw)*2.1;z=p.z+Math.cos(p.yaw)*2.1}const l=hyp(x-p.x,z-p.z);if(l>7){x=p.x+(x-p.x)/l*7;z=p.z+(z-p.z)/l*7}
  const cx=Math.round((x-1)/2)*2+1,cz=Math.round((z-1)/2)*2+1;
- if(d.b==='edge'){const vx=Math.round(x/2)*2,hz=Math.round(z/2)*2;if(Math.abs(z-hz)+Math.abs(x-cx)*.4<=Math.abs(x-vx)+Math.abs(z-cz)*.4){B.x=cx;B.z=hz;B.r=0}else{B.x=vx;B.z=cz;B.r=PI/2}if(B.rot%2)B.r+=PI}
+ if(d.b==='edge'&&B.pin)snapEdge(x,z,cx,cz);
+ else if(d.b==='edge'){const vx=Math.round(x/2)*2,hz=Math.round(z/2)*2;if(Math.abs(z-hz)+Math.abs(x-cx)*.4<=Math.abs(x-vx)+Math.abs(z-cz)*.4){B.x=cx;B.z=hz;B.r=0}else{B.x=vx;B.z=cz;B.r=PI/2}}
  else if(d.b==='cell'){B.x=cx;B.z=cz;B.r=d.sl==='diag'?PI/4+(B.rot%2)*PI/2:(B.rot%(d.q||2))*PI/2}
  else if(d.b==='stair'){B.r=(B.rot%4)*PI/2;if(B.rot%2){B.x=Math.round(x/2)*2;B.z=cz}else{B.x=cx;B.z=Math.round(z/2)*2}}
  else{B.x=Math.round(x*2)/2;B.z=Math.round(z*2)/2;B.r=B.rot*PI/4}
@@ -98,8 +106,10 @@ function snap(){const B=G.build,d=OBJ[B.type];let x=I.wx0??p.x,z=I.wz0??p.z;if(I
  // Dachschräge hinter Dachschräge: eine Stufe höher
  if(B.type==='b_slope'){const o=W.slot(X+si*2,Z+co*2,'roof',B.lv);if(o&&OBJ[o.t].base==='b_slope'&&Math.cos(o.r-B.r)>.9&&!(o.fy>.5))B.fy=1.2}
  // Platz schon belegt: austauschen oder ablehnen
- if(d.b==='edge')W.near(X,Z,1,o=>{if(o.p&&OBJ[o.t].b==='edge'&&(o.lv||0)===B.lv&&Math.abs(o.x-X)<.1&&Math.abs(o.z-Z)<.1){if(baseOf(o.t)===B.type)B.why=OBJ[o.t].tier?'Hier steht schon eins':'Hier steht schon eins. Mit „Aufwerten“ verstärkst du es';else B.rep=o}});
+ if(d.b==='edge')W.near(X,Z,1,o=>{if(o.p&&OBJ[o.t].b==='edge'&&(o.lv||0)===B.lv&&Math.abs(o.x-X)<.1&&Math.abs(o.z-Z)<.1){if(Math.abs(Math.cos(o.r-B.r))<.9)B.why='Hier steht schon etwas';else if(baseOf(o.t)===B.type)B.why=OBJ[o.t].tier?'Hier steht schon eins':'Hier steht schon eins. Mit „Aufwerten“ verstärkst du es';else B.rep=o}});
  else if(d.b==='cell'){const c=[...W.rec(X,Z)].filter(o=>OBJ[o.t].sl===d.sl&&(o.lv||0)===B.lv&&!(d.tri&&OBJ[o.t].tri&&Math.cos(o.r-B.r)<-.9));if(c.length>1||c.length&&(!!OBJ[c[0].t].tri!==!!d.tri||d.tri&&Math.cos(c[0].r-B.r)<.9))B.why='Hier liegt schon etwas';else if(c.length){if(baseOf(c[0].t)===B.type&&(!d.q||Math.cos(c[0].r-B.r)>.9))B.why='Hier liegt schon eins';else B.rep=c[0]}}
+ // Wandteile dürfen sich an den Enden berühren, aber nicht kreuzen oder überdecken
+ if(WALLY(d)&&!B.why)for(let q=-half(d)+.45;q<=half(d)-.44&&!B.why;q+=.18){const px=X+q*co,pz=Z-q*si;W.near(px,pz,2,o=>{const e=OBJ[o.t];if(!o.p||o===B.rep||!WALLY(e)||(o.lv||0)!==B.lv)return;const l=W.local(o,{},px,pz);if(Math.abs(l[1])<.16&&Math.abs(l[0])<half(e)-.05)B.why=e.n+' ist im Weg'})}
  const cs=d.cs.concat(d.lc||[]),list=cs.length?cs:d.b==='free'?[{hw:.9,hd:.4,x:0,z:0}]:[];
  if(!B.why)for(const c of list){const L=c.lv===undefined?B.lv:c.lv===2?0:c.lv,hw=c.r||c.hw,hd=c.r||c.hd,nx=Math.ceil(hw/.3),nz=Math.ceil(hd/.3);for(let i=-nx;i<=nx&&!B.why;i++)for(let j=-nz;j<=nz&&!B.why;j++){const lx=(c.x||0)+i/nx*hw*.94,lz=(c.z||0)+j/nz*hd*.9,px=X+lx*co+lz*si,pz=Z-lx*si+lz*co;if(!B.rep&&L===p.lv&&hyp(px-p.x,pz-p.z)<.36&&cs.length)B.why='Du stehst im Weg';W.near(px,pz,3,o=>{if(o===B.rep||!W.cols(o).length)return;if(o.p&&WALLY(d)&&WALLY(OBJ[o.t]))return;if(o.p&&(d.bal&&(OBJ[o.t].b==='edge'||OBJ[o.t].bal)||OBJ[o.t].bal&&d.b==='edge'))return;if(W.dist(o,px,pz,L)<.03)B.why=OBJ[o.t].n+' ist im Weg'})}}
  B.ok=!B.why&&(!!G.sand||inv().has(COST[B.type]));ghost.visible=true;const gt=geoOf(B.type,B.fy);if(B.gt!==gt){B.gt=gt;ghost.geometry=objGeo(gt)}ghost.position.set(X,(d.flat?.03:0)+B.lv*LV+B.fy,Z);ghost.rotation.y=B.r;ghost.material.color.set(B.ok?0x8fe07a:0xff5a44)}
@@ -143,7 +153,7 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(['Tab','S
  if(c==='Escape'){if(ui.dlg&&!p.dead&&G.won!==2)ui.close();else if(ui.tab)ui.open(null);else if(G.build.on)G.toggleBuild(false);else ui.menu();return}if(ui.dlg||p.dead)return;
  for(const id of['inv','craft','skill','map'])if(on(id))return ui.open(ui.tab===id?null:id);
  if(on('build'))G.toggleBuild();else if(on('use')&&ui.tab){if(ui.tab==='inv'&&ui.cont)ui.takeAll();else ui.open(null)}
- else if(on('reload')){if(G.build.on)G.build.rot=(G.build.rot+1)%8;else p.reload()}else if(on('light'))G.light();else if(on('auto'))G.autorun();else if(on('camL'))G.turn(-1);else if(on('camR'))G.turn(1);
+ else if(on('reload')){if(G.build.on)G.rotB();else p.reload()}else if(on('light'))G.light();else if(on('auto'))G.autorun();else if(on('camL'))G.turn(-1);else if(on('camR'))G.turn(1);
  else if(on('sprint')&&p.auto)p.autoS=!p.autoS;else if(on('crouch'))p.crouch=!p.crouch;else if(on('med'))quickMed();else if(on('dodge')){if(!ui.modal())I.dodge=1}
  else if(/^(Digit|Numpad)[1-9]$/.test(c)){const n=+c.at(-1)-1;G.build.on?ui.pickPart(n):ui.modal()||G.select(n)}});
 addEventListener('keyup',e=>{K[e.code]=0;upd()});addEventListener('blur',()=>{for(const k in K)K[k]=0;upd();I.fire=0;I.aim=0});
@@ -158,7 +168,7 @@ function setTouch(){if(I.touch)return;I.touch=1;document.body.classList.add('tou
 {const j=document.getElementById('joy'),n=j.firstChild;let id=null;const mv=e=>{if(e.pointerId!==id)return;const r=j.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const l=hyp(x,y);I.sprint=l>1.25;if(l>1){x/=l;y/=l}I.mx=x;I.mz=y;n.style.transform=`translate(${x*40}px,${y*40}px)`};
  j.addEventListener('pointerdown',e=>{id=e.pointerId;I.joy=1;j.setPointerCapture(id);mv(e);G.audio.start()});j.addEventListener('pointermove',mv);const up=e=>{if(e.pointerId!==id)return;id=null;I.joy=0;I.mx=I.mz=0;I.sprint=0;n.style.transform=''};j.addEventListener('pointerup',up);j.addEventListener('pointercancel',up);
  const b=(q,d,u)=>{const e=document.getElementById(q);e.addEventListener('pointerdown',v=>{v.preventDefault();G.audio.start();d()});for(const z of['pointerup','pointercancel','pointerleave'])e.addEventListener(z,()=>u?.())};
- b('tA',()=>{if(G.build.on){snapT=1;buildClick()}else{I.fire=1;I.firePress=1}},()=>I.fire=0);b('tE',()=>{K[code('use')]=1;if(ui.tab&&ui.cont)ui.takeAll()},()=>K[code('use')]=0);b('tR',()=>{G.build.on?G.build.rot=(G.build.rot+1)%8:p.reload()});b('tS',()=>p.crouch=!p.crouch);b('tD',()=>{I.dodge=1});b('tG',()=>G.autorun());b('tL',()=>G.turn(-1));b('tT',()=>G.turn(1))}
+ b('tA',()=>{if(G.build.on){snapT=1;buildClick()}else{I.fire=1;I.firePress=1}},()=>I.fire=0);b('tE',()=>{K[code('use')]=1;if(ui.tab&&ui.cont)ui.takeAll()},()=>K[code('use')]=0);b('tR',()=>{G.build.on?G.rotB():p.reload()});b('tS',()=>p.crouch=!p.crouch);b('tD',()=>{I.dodge=1});b('tG',()=>G.autorun());b('tL',()=>G.turn(-1));b('tT',()=>G.turn(1))}
 let snapT=0;const ray=new T.Raycaster(),v2=new T.Vector2(),pl=new T.Plane(new T.Vector3(0,1,0),0),pt=new T.Vector3();
 function aimPt(){v2.set(I.sx/innerWidth*2-1,1-I.sy/innerHeight*2);ray.setFromCamera(v2,gfx.cam);pl.constant=-(p.lv?LV:0);if(ray.ray.intersectPlane(pl,pt)){I.wx0=pt.x;I.wz0=pt.z}pl.constant=p.lv&&!G.ent.zeds.some(z=>!z.dead&&z.lv&&hyp(z.x-p.x,z.z-p.z)<7)?-1:-1-p.y;if(ray.ray.intersectPlane(pl,pt)){I.wx=pt.x;I.wz=pt.z}}
 // ---------- Regen ----------
