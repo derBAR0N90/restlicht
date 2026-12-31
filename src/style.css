@@ -76,3 +76,16 @@ button{font:inherit;color:var(--tx);background:var(--bg2);border:1px solid var(-
 #bld .fc{min-width:0;flex:1}#bld .fl{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 6px}#bld .fl button{flex:none;padding:6px 11px;font-size:15px}#bld .fl button.on{background:var(--tx);color:#1b1f1a}#bld .fc .hint{margin:4px 2px}
 @media(max-width:950px){.touch #bld .fl{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}.touch #bld .fl button{padding:8px 10px;font-size:14px}}
 @media(max-width:950px){.touch #bld .fc .hint{display:none}}
+/* Baumenü am PC: schmale Leiste rechts, klappt unter der Maus auf */
+#bld .mini{display:none}
+body:not(.touch) #bld{left:auto;right:0;top:248px;bottom:auto;transform:none;width:132px;max-height:calc(100vh - 256px);overflow:auto;scrollbar-width:thin;border-right:0;border-radius:9px 0 0 9px;padding:8px;z-index:2}
+body:not(.touch) #bld .mini{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:14px;line-height:1.15;cursor:pointer}
+body:not(.touch) #bld .full{display:none}
+body:not(.touch) #bld.open{width:458px;padding:10px}
+body:not(.touch) #bld.open .mini{display:none}
+body:not(.touch) #bld.open .full{display:block;animation:bldin .13s ease-out}
+body:not(.touch) #bld .it{flex-wrap:wrap;overflow:visible}
+#bld .mh{align-self:stretch;color:var(--mut);font-size:13px;border-bottom:1px solid var(--ln);padding-bottom:4px}#bld .mi{width:64px;height:64px}#bld .mk{color:var(--mut);font-size:13px}
+#bld .mini .tip{flex-direction:column;gap:3px;margin-top:2px;font-size:13px}#bld .mini .tip span{margin:0!important;white-space:normal}#bld .full .tip{flex-wrap:wrap;gap:4px 16px}
+.bldg:not(.touch) #feed{right:148px}
+@keyframes bldin{from{opacity:.2;transform:translateX(24px)}}

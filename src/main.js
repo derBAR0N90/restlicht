@@ -65,7 +65,7 @@ function findFocus(){let b=null,bs=9;const fx=Math.sin(p.yaw),fz=Math.cos(p.yaw)
  G.focus=b}
 // ---------- Bauen ----------
 const ghost=new T.Mesh(undefined,ghostMat());ghost.visible=false;ghost.renderOrder=5;sc.add(ghost);
-G.toggleBuild=v=>{const B=G.build;if(p.dead||ui.dlg||ui.title)return;v??=!B.on;if(v&&ui.tab)ui.open(null);B.on=v;B.fil='all';B.tap=B.tg=null;if(v){B.mode='place';G.setBuild(B.type||'b_fire')}else ghost.visible=false;ui.bar()};
+G.toggleBuild=v=>{const B=G.build;if(p.dead||ui.dlg||ui.title)return;v??=!B.on;if(v&&ui.tab)ui.open(null);B.on=v;ui.fold(false);B.fil='all';B.tap=B.tg=null;if(v){B.mode='place';G.setBuild(B.type||'b_fire')}else ghost.visible=false;ui.bar()};
 G.setBuild=t=>{G.build.type=t;G.build.pin=0;G.build.gt=null;ui.bar()};
 const baseOf=t=>OBJ[t].base||t;
 // Haltbarkeit eines Bauteils: Fähigkeit und Fundament zählen mit
@@ -177,7 +177,7 @@ const quickMed=()=>{for(const id of['bandage','medkit','painkill']){const i=inv(
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){I.sx=e.clientX;I.sy=e.clientY}});addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){I.sx=e.clientX;I.sy=e.clientY}});
 cv.addEventListener('pointerdown',e=>{G.audio.start();if(e.pointerType==='touch'){setTouch();if(G.build.on&&G.build.mode!=='place'){I.sx=e.clientX;I.sy=e.clientY;aimPt();G.tapPick(e.clientX,e.clientY)}return}I.sx=e.clientX;I.sy=e.clientY;if(ui.tab&&e.button===0){ui.open(null);return}if(G.build.on&&e.button===0){aimPt();buildClick();return}if(G.build.on&&e.button===2){G.toggleBuild(false);return}if(e.button===0){I.fire=1;I.firePress=1}if(e.button===2)I.aim=1});
 addEventListener('pointerup',e=>{if(e.pointerType==='touch')return;if(e.button===0)I.fire=0;if(e.button===2)I.aim=0});addEventListener('contextmenu',e=>e.preventDefault());
-G.zoomBy=d=>{G.zoom=clamp(G.zoom+d*1.5,12,27)};let wa=0,wl=0;addEventListener('wheel',e=>{if(ui.modal()||p.dead||e.ctrlKey||e.target.closest?.('.it'))return;const n=performance.now();if(n-wl>250)wa=0;wl=n;wa+=e.deltaY*(e.deltaMode?33:1);if(Math.abs(wa)<45)return;const s=Math.sign(wa);wa=0;G.build.on?ui.pickPart(null,s):G.select(p.hot+s)},{passive:true});
+G.zoomBy=d=>{G.zoom=clamp(G.zoom+d*1.5,12,27)};let wa=0,wl=0;addEventListener('wheel',e=>{if(ui.modal()||p.dead||e.ctrlKey||e.target.closest?.('.touch .it,#bld.open'))return;const n=performance.now();if(n-wl>250)wa=0;wl=n;wa+=e.deltaY*(e.deltaMode?33:1);if(Math.abs(wa)<45)return;const s=Math.sign(wa);wa=0;G.build.on?ui.pickPart(null,s):G.select(p.hot+s)},{passive:true});
 function setTouch(){if(I.touch)return;I.touch=1;document.body.classList.add('touch')}addEventListener('touchstart',()=>setTouch(),{passive:true});if(matchMedia('(pointer:coarse)').matches)setTouch();
 {const j=document.getElementById('joy'),n=j.firstChild;let id=null;const mv=e=>{if(e.pointerId!==id)return;const r=j.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const l=hyp(x,y);I.sprint=l>1.25;if(l>1){x/=l;y/=l}I.mx=x;I.mz=y;n.style.transform=`translate(${x*40}px,${y*40}px)`};
  j.addEventListener('pointerdown',e=>{id=e.pointerId;I.joy=1;j.setPointerCapture(id);mv(e);G.audio.start()});j.addEventListener('pointermove',mv);const up=e=>{if(e.pointerId!==id)return;id=null;I.joy=0;I.mx=I.mz=0;I.sprint=0;n.style.transform=''};j.addEventListener('pointerup',up);j.addEventListener('pointercancel',up);
