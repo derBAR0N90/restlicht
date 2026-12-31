@@ -62,7 +62,7 @@ export class World{
   const vk=this.va[1].toFixed(2)+(this.va[0]===this.va[1]);const mv=vk!==this.vk||hyp(fx-this.vc[0],fz-this.vc[1])>3||Math.abs((this.vz||0)-zoom)>1.5;
   if(mv||this.dirty||this.wob.size||this.anim){this.anim=false;if(mv){this.vk=vk;this.vc=[fx,fz];this.vz=zoom}this.dirty=false;this.fill(mv)}
   // Dächer ein-/ausblenden
-  const p=G.player,ho=this.houseAt(p.x,p.z),rc=!ho&&(this.roofed(p.x,p.z,p.lv)||!!p.os&&[[1.5,0],[-1.5,0],[0,1.5],[0,-1.5]].some(q=>this.roofed(p.x+q[0],p.z+q[1],p.lv)));U.uInY.value=p.y+1.9;U.uUp.value=rc?p.y+2.66:999;
+  const p=G.player,ho=this.houseAt(p.x,p.z),rc=this.rc=!(G.build?.on&&G.build.mode!=='place'&&G.build.fil==='roof')&&!ho&&(this.roofed(p.x,p.z,p.lv)||!!p.os&&[[1.5,0],[-1.5,0],[0,1.5],[0,-1.5]].some(q=>this.roofed(p.x+q[0],p.z+q[1],p.lv)));U.uInY.value=p.y+1.9;U.uUp.value=rc?p.y+2.66:999;
   // von außen: das nächste Haus im Umkreis öffnen, damit Eingänge sichtbar sind
   const hd=h=>hyp(Math.max(h.x0-p.x,0,p.x-h.x1),Math.max(h.z0-p.z,0,p.z-h.z1));let nh=ho;if(!ho&&!rc&&!G.ui.title&&!p.lv){const c=this.cutHouse;if(c&&hd(c)<6.5)nh=c;let bd=nh?hd(nh)-1.5:5;for(const h of this.houses){if(Math.abs(h.cx-p.x)>30||Math.abs(h.cz-p.z)>30)continue;const d=hd(h);if(d<bd){bd=d;nh=h}}}
   const old=this.cutHouse,sw=old&&old!==nh&&!ho&&!rc&&this.inF>0;if(!sw){if(old!==nh&&nh&&!(ho&&!old))this.inF=0;this.cutHouse=nh}const ch=this.cutHouse;U.uSd.value=ch&&!ho?1:0;

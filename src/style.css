@@ -72,3 +72,7 @@ button{font:inherit;color:var(--tx);background:var(--bg2);border:1px solid var(-
 .ws button{align-self:center;margin-left:6px;padding:7px 12px}
 @media(max-height:520px){.wg h4{margin:0 0 3px;font-size:15px}.wt{min-height:20px}.wp{margin:6px 0 3px}.wq,.wbt{margin-top:6px}.wq img{width:20px;height:20px}.wq{font-size:14px}}
 @media(max-width:900px)and (orientation:portrait){#tabs{padding-left:6px;padding-right:6px}#tabs button{padding:7px 5px;font-size:13px}}
+/* Filter beim Aufwerten, Reparieren und Abreißen */
+#bld .fc{min-width:0;flex:1}#bld .fl{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 6px}#bld .fl button{flex:none;padding:6px 11px;font-size:15px}#bld .fl button.on{background:var(--tx);color:#1b1f1a}#bld .fc .hint{margin:4px 2px}
+@media(max-width:950px){.touch #bld .fl{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}.touch #bld .fl button{padding:8px 10px;font-size:14px}}
+@media(max-width:950px){.touch #bld .fc .hint{display:none}}
