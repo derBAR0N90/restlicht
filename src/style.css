@@ -45,7 +45,6 @@ button{font:inherit;color:var(--tx);background:var(--bg2);border:1px solid var(-
 #tD{right:20px;bottom:262px}@media(max-width:900px){.touch #hot{gap:3px}.touch #hot .s{width:42px;height:42px}}@media(min-width:901px)and (max-width:1090px){#hot{gap:4px}#hot .s{width:48px;height:48px}}
 @media(max-width:900px)and (orientation:portrait){.touch #hot .s{width:38px;height:38px}#tD{bottom:300px}}@media(max-height:520px){.touch #hot .s{width:40px;height:40px}#tD{bottom:138px;right:174px}}
 #aut{display:none;left:18px;bottom:148px;background:var(--bg);padding:5px 11px;border-radius:6px;font-size:14px}#aut kbd{background:var(--ac);color:#1b1f1a;border-radius:3px;padding:1px 7px;font:700 14px var(--f);margin-right:7px}.auto #aut{display:block}.touch #aut,.ttl #aut{display:none}
-#tG{left:166px;bottom:104px;width:54px;height:54px}.auto #tG{background:#ec6a3cdd!important}@media(max-width:900px)and (orientation:portrait){#tG{left:160px;bottom:232px}}@media(max-height:520px){#tG{left:136px;bottom:92px;width:50px;height:50px}}
 @media(min-width:901px)and (max-height:860px){#ttl h1{font-size:72px;margin:0}#ttl .kb{grid-template-columns:auto auto auto auto;gap:4px 14px;font-size:13px}}
 #qs small{display:block;font-size:12px;color:#c9c2ae;margin-bottom:2px}
 #tL,#tT{right:124px;top:60px;width:42px;height:42px;font-size:21px!important}#tT{top:108px}@media(max-width:900px)and (orientation:portrait){#tL{top:24px}#tT{top:72px}}
@@ -103,3 +102,11 @@ body:not(.touch) #bld .it{flex-wrap:wrap;overflow:visible}
 .touch #btm{flex-direction:column;align-items:stretch;gap:5px}.touch #btm button{text-align:center;min-width:84px}.touch #toast{top:128px}
 @media(max-width:900px)and (orientation:portrait){.touch #btm{width:auto}.touch #toast{top:346px}}
 @media(max-height:520px)and (max-width:950px){.touch #feed{top:132px}}@media(max-width:900px)and (orientation:portrait){.touch #feed{top:402px}}
+/* Touch-Knöpfe: vier Symbole gleichmäßig im Bogen um den Angriff */
+#ui{--cx:72px;--cy:142px;--R:110px;--ba:92px;--bs:60px}@media(max-height:520px){#ui{--cx:64px;--cy:112px;--R:100px;--ba:82px;--bs:55px}}@media(max-width:900px)and (orientation:portrait){#ui{--cy:190px}.touch #prm{bottom:350px}.touch.bldg #ui{--cy:252px}}
+.touch.touch.touch #ui .tb{box-sizing:border-box;width:var(--bs);height:var(--bs);display:grid;place-items:center}.touch.touch.touch #ui #tA{width:var(--ba);height:var(--ba);right:calc(var(--cx) - var(--ba)/2);bottom:calc(var(--cy) - var(--ba)/2)}
+.touch.touch.touch #ui :is(#tE,#tR,#tD,#tS){right:calc(var(--cx) + var(--R)*var(--kx) - var(--bs)/2);bottom:calc(var(--cy) + var(--R)*var(--ky) - var(--bs)/2)}#tE{--kx:.961;--ky:-.276}#tR{--kx:.927;--ky:.375}#tD{--kx:.5;--ky:.866}#tS{--kx:-.139;--ky:.99}
+.touch.touch.touch #ui :is(#tL,#tT){width:42px;height:42px}.touch.bldg.touch.touch #ui :is(#tE,#tD,#tS){display:none}.touch.ttl.touch.touch #ui .tb{display:none}
+.tb svg{width:54%;height:54%;pointer-events:none;color:#f3ecd8;filter:drop-shadow(0 1px 1px #0008)}.ti svg{width:1.35em;height:1.35em;vertical-align:-.32em}
+#jl{position:absolute;left:50%;bottom:calc(100% + 14px);width:46px;height:46px;margin-left:-23px;border-radius:50%;display:none;place-items:center;background:#0b0d0a99;border:2px solid #ece5d055;color:#ece5d0;pointer-events:none}#jl svg{width:26px;height:26px}#joy.rn #jl,.auto #jl{display:grid}#joy.lk #jl,.auto #jl{background:#ec6a3c;border-color:#fff}#aut{bottom:18px}
+.bldg #tR{--kx:.5;--ky:.866}
