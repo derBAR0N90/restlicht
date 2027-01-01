@@ -2,6 +2,7 @@
 const s=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`,l=(d,w=2)=>`<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,f=d=>`<path d="${d}" fill="currentColor"/>`;
 const r=(x,y,w,h,q)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="currentColor"/>`;
 export const TI={
+ pack:s(l('M9 5.500V4.600A2.100 2.100 0 0 1 11.100 2.500h1.800A2.100 2.100 0 0 1 15 4.600v.9',1.800)+f('M12 4.800c4 0 6.200 2.500 6.200 6.200v1.300H5.800V11c0-3.700 2.200-6.200 6.200-6.200z')+f('M5.800 13.700h3.400v1.700h1.700v-1.700h7.300v6a1.800 1.800 0 0 1-1.800 1.800H7.600a1.800 1.800 0 0 1-1.800-1.800z')+r(2.6,13,2.2,6,1)+r(19.2,13,2.2,6,1)),
  menu:s(l('M4.500 7h15M4.500 12h15M4.500 17h15',2.400)),
  fist:s(r(4.2,4.6,3.7,7.4,1.7)+r(8.4,3.6,3.7,8.4,1.7)+r(12.6,4,3.7,8,1.7)+r(16.8,5.2,3.4,6.8,1.6)+f('M4.2 12.900h8.300a2 2 0 0 1 0 4H9.800v1h3.100a3 3 0 0 0 1.500-5.600l-.3-.2h6.100v2.400c0 2-1 3.500-2.500 4.500V21.500H7.300V19C5.400 18 4.200 16.300 4.200 14.200z')),
  aim:s(l('M12 2.500v5M12 16.500v5M2.500 12h5M16.500 12h5')+`<circle cx="12" cy="12" r="6.500" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.500" fill="currentColor"/>`),

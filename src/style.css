@@ -111,3 +111,8 @@ body:not(.touch) #bld .it{flex-wrap:wrap;overflow:visible}
 #jl{position:absolute;left:50%;bottom:calc(100% + 14px);width:46px;height:46px;margin-left:-23px;border-radius:50%;display:none;place-items:center;background:#0b0d0a99;border:2px solid #ece5d055;color:#ece5d0;pointer-events:none}#jl svg{width:26px;height:26px}#joy.rn #jl,.auto #jl{display:grid}#joy.lk #jl,.auto #jl{background:#ec6a3c;border-color:#fff}#aut{bottom:18px}
 .bldg #tR{--kx:.5;--ky:.866}
 @media(max-width:900px)and (orientation:portrait){#tM{top:10px}#tL{top:58px}#tT{top:106px}.touch #toast{top:308px}}@media(max-width:950px)and (orientation:landscape){.touch #toast{top:92px}}
+/* Rucksack und Hammer neben dem Joystick */
+.touch.touch #btm{flex-direction:row;gap:8px;top:auto;transform:none;left:172px;bottom:100px}.touch.touch.touch #ui #btm .tb{width:48px;height:48px;min-width:0;padding:0}.touch.touch.bldg #btm{display:none}.touch #toast{top:16px}
+@media(max-height:520px){.touch.touch #btm{left:136px;bottom:26px}.touch #hot{left:calc(50% + 26px)}}
+@media(max-width:900px)and (orientation:portrait){.touch.touch #btm{left:40px;bottom:80px}.touch #toast{top:226px}}@media(max-width:950px)and (orientation:landscape){.touch #toast{top:14px}}
+@media(max-width:800px)and (max-height:520px)and (orientation:landscape){.touch.touch #btm{bottom:56px}.touch #toast{top:52px}}

@@ -19,5 +19,5 @@ export const fixed=e=>/^(Escape|Digit[1-9]|Numpad[1-9]|Arrow\w+|F\d+|Meta\w*|OS\
 export function bind(id,e){const cur=[code(id),label(id)],sym=e.key==='+'||e.key==='-',nk=[sym?e.key:e.code,sym?e.key:NAME[e.code]||(e.key.length===1?e.key.toUpperCase():e.code)];const o=ACT.find(a=>a[0]!==id&&(code(a[0])===e.code||code(a[0])===e.key));const s=G.set.keys={...G.set.keys};const put=(i,k)=>{if(k[0]===DEF[i])delete s[i];else s[i]=k};put(id,nk);if(o)put(o[0],cur);G.saveSet();return o}
 export const reset=()=>{delete G.set.keys;G.saveSet()};
 // [E] in Texten durch die aktuelle Taste ersetzen, am Handy durch den Namen des Knopfs
-const REF={E:'use',R:'reload',I:'inv',C:'craft',B:'build',K:'skill',M:'map',',':'camL','.':'camR'},TOUCH={use:ti('hand'),reload:ti('turn'),inv:'Inventar',craft:'Herstellen',build:'Bauen',skill:'Fähigkeiten',map:'Karte',camL:'⟲',camR:'⟳'};
+const REF={E:'use',R:'reload',I:'inv',C:'craft',B:'build',K:'skill',M:'map',',':'camL','.':'camR'},TOUCH={use:ti('hand'),reload:ti('turn'),inv:ti('pack'),craft:'Herstellen',build:ti('hammer'),skill:'Fähigkeiten',map:'Karte',camL:'⟲',camR:'⟳'};
 export const tx=s=>(G.input.touch?s.replace('mit Linksklick','mit '+ti('fist')):s).replace(/\[([ERICBKM,.])\]/g,(m,k)=>G.input.touch?TOUCH[REF[k]][0]==='<'?TOUCH[REF[k]]:`„${TOUCH[REF[k]]}“`:`[${label(REF[k])}]`);
