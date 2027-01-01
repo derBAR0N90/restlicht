@@ -116,3 +116,14 @@ body:not(.touch) #bld .it{flex-wrap:wrap;overflow:visible}
 @media(max-height:520px){.touch.touch #btm{left:136px;bottom:26px}.touch #hot{left:calc(50% + 26px)}}
 @media(max-width:900px)and (orientation:portrait){.touch.touch #btm{left:40px;bottom:80px}.touch #toast{top:226px}}@media(max-width:950px)and (orientation:landscape){.touch #toast{top:14px}}
 @media(max-width:800px)and (max-height:520px)and (orientation:landscape){.touch.touch #btm{bottom:56px}.touch #toast{top:52px}}
+/* Glas: ohne backdrop-filter, der kostet über der 3D-Ansicht am Handy Bilder pro Sekunde */
+.touch.touch.touch #ui .tb,.touch.touch #joy{background:radial-gradient(circle at 32% 22%,#ffffff38 0,#ffffff12 34%,#ffffff08 60%,#ffffff1c 100%)!important;border:1px solid #ffffff59;box-shadow:inset 0 1px 2px #ffffff66,inset 0 -7px 12px #ffffff14,0 2px 8px #0000002e}
+.touch.touch.touch #ui #tA{background:radial-gradient(circle at 32% 22%,#ffffff47 0,#ec6a3c40 36%,#ec6a3c38 62%,#ec6a3c66 100%)!important;border-color:#ffc3a580}
+.touch.touch.touch #ui .tb:active{background:#ffffff4d!important}.touch.touch #joy i{background:radial-gradient(circle at 34% 26%,#ffffff99,#ffffff3d 55%,#ffffff57);box-shadow:inset 0 1px 2px #ffffff99,0 2px 6px #00000038}
+.touch .tb svg{color:#fff;filter:drop-shadow(0 0 1.500px #000c) drop-shadow(0 1px 2px #0009)}.touch #tL,.touch #tT{color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000}
+.touch #jl{background:#ffffff1f}
+#ui{--cy:112px}.touch #joy{bottom:56px}.touch.touch #btm{bottom:60px}
+@media(max-height:520px){#ui{--cy:84px}.touch #joy,.touch.bldg #joy{bottom:14px}.touch.touch #btm{bottom:14px}}
+@media(max-width:820px)and (max-height:520px)and (orientation:landscape){#ui{--cy:106px}.touch.touch #btm{bottom:54px}}
+@media(max-width:900px)and (orientation:portrait){#ui{--cy:130px}.touch #joy{bottom:126px}.touch.touch #btm{bottom:70px}.touch #prm{bottom:300px}.touch.bldg #ui{--cy:246px}}
+@media(max-width:950px)and (max-height:520px)and (orientation:landscape){.touch.touch #toast{left:322px;right:172px;top:12px;width:auto;transform:none}.touch #toast div{font-size:14px;padding:6px 10px}.touch #toast .big{font-size:22px}}
