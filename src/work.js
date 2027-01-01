@@ -16,7 +16,7 @@ export function recipe(o){const w=wk(o),l=recs(stOf(o));if(w.r)return l.find(r=>
 const room=(o,r)=>{let n=0;const st=ITEM[r.o].st;for(const s of wk(o).s.slice(outAt(o)))n+=!s?st:s.id===r.o&&st>1?st-s.n:0;return n>=r.n};
 // was die Station gerade tut: r = Rezept, go = läuft, why = woran es hängt
 export function state(o){const st=stOf(o),c=STA[st],w=wk(o),r=recipe(o),any=ins(o).some(Boolean);
- if(!r)return{why:r===undefined?'Daraus lässt sich Verschiedenes herstellen. Wähle links ein Rezept.':any?'Dazu passt noch kein Rezept. Lege mehr hinein oder wähle links eines.':st==='fire'?'Lege Zutaten ein oder wähle links ein Rezept.':'Lege Material ein oder wähle links ein Rezept.'};
+ if(!r)return{why:r===undefined?'Daraus lässt sich Verschiedenes herstellen. Wähle ein Rezept.':any?'Dazu passt noch kein Rezept. Lege mehr hinein oder wähle links eines.':st==='fire'?'Lege Zutaten ein oder wähle ein Rezept.':'Lege Material ein oder wähle ein Rezept.'};
  if(!(G.sand&&w.q>0)){if(G.sand&&!any)return{r,why:'In der Sandbox brauchst du kein Material.'};const m=Object.entries(r.cost).filter(([k,n])=>cnt(o,k)<n);if(m.length)return{r,why:'Es fehlt: '+m.map(([k,n])=>`${n-cnt(o,k)} ${ITEM[k].n}`).join(', ')}}
  if(st==='saw'&&!w.s[c.i]&&!G.sand)return{r,why:'Es fehlt ein Sägeblatt. Du stellst es an der Werkbank her.'};
  if(!room(o,r))return{r,why:'Der Ausgang ist voll.'};

@@ -131,3 +131,14 @@ body:not(.touch) #bld .it{flex-wrap:wrap;overflow:visible}
 #mapc{flex:1 1 0;min-width:0;min-height:0;width:auto}.mz{position:static;flex:none;justify-content:flex-end}
 @media(max-width:900px)and (orientation:portrait){#mapc{width:100%;height:auto}.mz{flex-direction:row;justify-content:stretch}.mz button{flex:1 1 auto;padding:10px 8px;white-space:nowrap}}
 .touch #mm{right:6px}.touch #tM,.touch #tL,.touch #tT{right:128px}@media(max-height:520px)and (max-width:950px){.touch #tM,.touch #tL,.touch #tT{right:114px}}
+/* Werkbänke am Handy: Rezepte als Raster mit Kacheln, scrollt nach unten */
+@media(max-width:950px){.wb .wl{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));grid-auto-rows:78px;align-content:start;gap:5px;overflow-x:hidden;overflow-y:auto;touch-action:pan-y;padding:0 2px 4px 0;width:236px}
+.wl .q{grid-column:1/-1;align-self:start;margin:0;min-width:0;box-sizing:border-box;height:38px;position:sticky;top:0;z-index:2;background:#22281f}.wb .wl:has(.q){grid-template-rows:38px}
+.wb .wl .r{position:relative;flex-direction:column;justify-content:flex-start;gap:1px;width:auto;min-width:0;margin:0;padding:5px 2px 2px;text-align:center}.wb .wl .r img{width:36px;height:36px}.wb .wl .r>div{width:100%;min-width:0}.wb .wl .r b{font-size:11.5px;line-height:1.08;font-weight:500;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;hyphens:auto;overflow-wrap:anywhere}.wb .wl .r small{position:absolute;right:4px;top:2px;font-size:10.5px}}
+@media(max-width:900px)and (orientation:portrait){.wb .wl{width:100%;flex:1 1 210px;min-height:128px;max-height:292px}.wb .wm{flex:none}.wb .wi{flex:1 1 150px;min-height:120px}#win:has(.wb){height:calc(100% - 12px);max-height:none}}
+/* Reiter: Schließen bleibt am Handy immer ganz sichtbar */
+@media(max-width:520px){#tabs{overflow-x:auto;scrollbar-width:none}#tabs button{flex:none;padding:7px 6px;font-size:13px}#tabs .x{position:sticky;right:0;background:#22281f}}
+@media(max-width:520px){#tabs .x{font-size:0;min-width:38px}#tabs .x::after{content:'✕';font-size:17px}}
+@media(max-width:740px)and (orientation:landscape){.wb .wl{width:196px;grid-template-columns:repeat(3,1fr)}.wb .ws{flex-wrap:wrap}}
+@media(max-width:520px){#tabs{padding-left:4px;padding-right:2px;gap:0}#tabs button{padding:8px 5px;font-size:12.5px}#tabs .x{min-width:32px;padding:8px 4px}}
+@media(max-width:740px)and (orientation:landscape){.wb .ws{flex-wrap:nowrap;gap:5px}.wb .ws .s{width:36px;height:36px}.wb .wt{min-height:20px}.wb .wr{gap:6px 12px}.wb .wbt{margin-top:6px}.wb .wq{margin-top:4px}}
