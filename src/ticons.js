@@ -2,6 +2,7 @@
 const s=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`,l=(d,w=2)=>`<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,f=d=>`<path d="${d}" fill="currentColor"/>`;
 const r=(x,y,w,h,q)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="currentColor"/>`;
 export const TI={
+ menu:s(l('M4.500 7h15M4.500 12h15M4.500 17h15',2.400)),
  fist:s(r(4.2,4.6,3.7,7.4,1.7)+r(8.4,3.6,3.7,8.4,1.7)+r(12.6,4,3.7,8,1.7)+r(16.8,5.2,3.4,6.8,1.6)+f('M4.2 12.900h8.300a2 2 0 0 1 0 4H9.800v1h3.100a3 3 0 0 0 1.500-5.600l-.3-.2h6.100v2.400c0 2-1 3.500-2.500 4.500V21.500H7.300V19C5.400 18 4.200 16.300 4.200 14.200z')),
  aim:s(l('M12 2.500v5M12 16.500v5M2.500 12h5M16.500 12h5')+`<circle cx="12" cy="12" r="6.500" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.500" fill="currentColor"/>`),
  hand:s(r(7,4.2,2.5,10,1.25)+r(10.1,2.5,2.5,11,1.25)+r(13.2,3.3,2.5,11,1.25)+r(16.3,5.6,2.4,9,1.2)+f('M7 12.500h11.700v3.200c0 3.600-2.500 6-6 6-2.700 0-4.300-1.200-5.600-3.400L3.800 13.100c-.9-1.600 1-2.900 2.200-1.700L7 12.500z')),
