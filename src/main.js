@@ -5,7 +5,7 @@ const KEY=()=>G.sand?'restlicht.sand.4':'restlicht.save.4',SK='restlicht.set';co
 const PI=Math.PI;
 G.DAY=840;G.set=Object.assign({q:matchMedia('(pointer:coarse)').matches?0:1,vol:.7,zed:1,zedS:0},JSON.parse(ls(SK)||'{}'));Object.defineProperty(G,'zed',{get:()=>G.sand?G.set.zedS:G.set.zed});G.saveSet=()=>ls(SK,JSON.stringify(G.set));
 Object.assign(G,{day:1,clock:7.6,rain:0,fog:0,shake:0,stats:{},qi:0,qs:[],siege:0,won:0,removed:new Map(),hold:0,targetT:0,wn:160,wt:0,ft:0,build:{on:false,mode:'place',type:'b_fire',rot:0,up:'stone'},input:{mx:0,mz:0,fire:0,aim:0,wx:0,wz:0,sx:0,sy:0,k:{}},zoom:19});
-const gfx=G.gfx=initGfx(document.getElementById('gl')),sc=gfx.sc,gen=genWorld(),W=G.world=new World(gen,sc);const ORIG=W.objs.slice();const grd=makeGround(gen.splat,gen.height,gen.hTex);sc.add(...grd,gen.deco);rigPools(sc);
+const gfx=G.gfx=initGfx(document.getElementById('gl')),sc=gfx.sc,gen=genWorld(),W=G.world=new World(gen,sc);const ORIG=G.orig=W.objs.slice();const grd=makeGround(gen.splat,gen.height,gen.hTex);sc.add(...grd,gen.deco);rigPools(sc);
 G.audio=new Audio2();G.audio.vol=G.set.vol;G.inv=new Inv();G.player=new Player(sc);G.ent=new Ents(sc);const ui=G.ui=new UI();ui.makeIcons();gfx.setQ(G.set.q);ui.init();
 const p=G.player,inv=()=>G.inv,I=G.input;
 // ---------- Objekte ----------
