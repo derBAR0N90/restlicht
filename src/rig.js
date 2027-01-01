@@ -27,6 +27,8 @@ export class Rig{
    else if(z){aLx=lerp(lerp(aLx,-2.3,w),-.7,h);aRx=lerp(lerp(aRx,-2.4,w),-.6,h);tx+=lerp(-.25*w,.35,h)*(1-e)}
    else{aRx=lerp(lerp(aRx,-2.5,w),-.55,h);aRz=lerp(lerp(aRz,-.45,w),.35,h);fR=lerp(lerp(fR,-1,w),-.15,h);if(a.two){aLx=lerp(lerp(aLx,-2.2,w),-.6,h);aLz=-.45;fL=-.7}tx+=lerp(-.18*w,.32,h)*(1-e);ty+=lerp(-.55*w,.55,h)*(1-e)}
    if(e>0){aRx=lerp(aRx,-.35,e);aRz=lerp(aRz,-.1,e);fR=lerp(fR,-.6,e)}}
+  if(a.ride){this.hip.position.y=.86;this.lL.rotation.x=this.lR.rotation.x=-1.2;this.sL.rotation.x=this.sR.rotation.x=1.15;tx=.22;ty=0;tz=0;aLx=aRx=-.95;fL=fR=-.3;aLz=.12;aRz=-.12}
+  if(a.limp&&S>0){tz+=.12*m;this.hip.position.y-=.05*m*S}
   if(a.hurt>0){tx-=a.hurt*.5;tz+=a.hurt*.2}
   this.torso.rotation.set(tx,ty,tz);this.head.rotation.set(-tx*.6-(z?.1:0),-ty*.6,z?Math.sin(t*.9+this.ph*.1)*.16:0);
   this.aL.rotation.set(aLx-tx*.5,0,aLz);this.aR.rotation.set(aRx-tx*.5,0,aRz);this.fL.rotation.x=fL;this.fR.rotation.x=fR;

@@ -1,5 +1,5 @@
-// Karte: x von -HALF bis HALF, z von -ZH bis SIZE-ZH (der Startstrand liegt im Süden)
-export const SIZE=1216,HALF=608,ZH=1024,ZM=-416;
+// Karte: x von -HALF bis SIZE-HALF, z von -ZH bis SIZE-ZH. Der Startstrand liegt im Südosten, die Hauptstadt im Nordwesten. XM/ZM: Mitte
+export const SIZE=2432,HALF=1824,ZH=2240,XM=HALF*-1+SIZE/2,ZM=SIZE/2-ZH;
 export const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 export const smooth=(a,b,v)=>{v=clamp((v-a)/(b-a));return v*v*(3-2*v)};
 export const hyp=(x,z)=>Math.sqrt(x*x+z*z);
@@ -11,6 +11,8 @@ export function vnoise(x,y,s=0,per=0){let xi=Math.floor(x),yi=Math.floor(y),xf=x
  let x1=xi+1,y1=yi+1;if(per){const m=v=>((v%per)+per)%per;xi=m(xi);x1=m(x1);yi=m(yi);y1=m(y1)}
  return lerp(lerp(hash(xi,yi,s),hash(x1,yi,s),xf),lerp(hash(xi,y1,s),hash(x1,y1,s),xf),yf)}
 export function fbm(x,y,o=4,s=0,per=0){let a=.5,v=0,t=0;for(let i=0;i<o;i++){v+=a*vnoise(x,y,s+i,per);t+=a;a*=.5;x*=2;y*=2;per*=2}return v/t}
+// Gefahr und Beute steigen vom Strand (0) zur Hauptstadt im Nordwesten (1)
+export const zone=(x,z)=>clamp((SIZE-HALF-x+SIZE-ZH-z)/SIZE/2);
 export const angDiff=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d};
 export const angLerp=(a,b,t)=>a+angDiff(a,b)*clamp(t);
 // Gemeinsamer Zustand: Systeme greifen hierüber aufeinander zu

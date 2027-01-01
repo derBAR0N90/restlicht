@@ -1,4 +1,4 @@
-import {Geo} from './gfx.js';
+import {Geo} from './gfx.js';import {SH,addO,WEAR as WEARM} from './shapes.js';import {ITEM} from './defs.js';
 const PI=Math.PI,H=PI/2;
 // Palette
 const W1='#8a6238',W2='#6e4c2b',W3='#a97f4e',WD='#4c3520',ST='#85857c',ST2='#6b6a63',ME='#7d8486',ME2='#565c5f',MD='#33373a',RU='#8a4a2a',RU2='#6b3820',WH='#d9d4c4',BK='#232425',RD='#a83a2c',YE='#d6a531',BL='#3f6785',GN='#4f6b3a',OL='#5a5f3a',CL='#b8a988',GL='#7fa3a6';
@@ -294,12 +294,14 @@ O.b_pgate_sL=b=>{O.b_pgateL(b);for(const y of[.7,1.55])for(const s of[-1,1])b.bo
 O.b_wfound=b=>{b.ao=0;b.box(1.96,.3,1.96,WD,0,-.18,0,{b:.02});for(let i=0;i<7;i++)b.box(1.98,.06,.275,W2,0,.12,-.855+i*.285,{jit:.24,b:.01});for(const s of[-1,1]){b.box(2,.16,.08,W1,0,-.05,s*.98,{b:.02});b.box(.08,.16,2,W1,s*.98,-.05,0,{b:.02})}};
 O.b_wtfound=b=>{b.ao=0;b.box(1.98,.3,1.98,WD,0,-.18,0,{b:0,warp:v=>{if(v.x>0)v.x=-v.z}});triPl(b,.12,.06,W2)};
 O.b_wfound_m=b=>{O.b_found(b)};O.b_wtfound_m=b=>{O.b_tfound(b)};O.b_floor_m=b=>{O.b_sfloor(b)};
+addO(O,{});
 const TONED=new Set(['b_wfound_m','b_wtfound_m','b_floor_m']);
 // ohne eigenes Modell: Holzform in Stein- oder Metallfarben
 const mk=(n,b)=>{const q=/^(.+)_([sm])(L?)$/.exec(n);if(q&&(!O[n]||TONED.has(n)))b.tone=q[2]==='s'?TS:TM;(O[n]||O[q[1]+q[3]])(b)};
 export const objGeo=n=>cache['o'+n]??=(()=>{const b=new Geo([...n].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7));mk(n,b);return b.build()})();
-export const itemGeo=n=>cache['i'+n]??=(()=>{const b=new Geo(9);b.aoH=.35;I[n](b);return b.build()})();
-export const hasItem=n=>!!I[n];export const hasObj=n=>!!O[n];
+export const itemGeo=n=>cache['i'+n]??=(()=>{const b=new Geo(9);b.aoH=.35;const m=ITEM[n]?.m;I[n]?I[n](b):m?SH[m[0]](b,...m.slice(1)):b.box(.4,.4,.4,'#8b9396',0,0,0);return b.build()})();
+export const wearGeo=(k,id)=>cache['w'+k+id]??=(()=>{const b=new Geo(5);b.ao=0;const m=ITEM[id].m,c=m[1],d=typeof m[2]==='string'?m[2]:undefined;WEARM[k](b,c,d,/boot/i.test(id)||['hikeboot','leatherb','rubberb'].includes(id));return b.build()})();
+export const hasItem=n=>!!I[n]||!!SH[ITEM[n]?.m?.[0]];export const hasObj=n=>!!O[n];
 /* Dächer pro Haus */
 export function roofGeo(w,d,kind,col,seed){const b=new Geo(seed);b.ao=0;const lx=w>=d;// First entlang der langen Seite
  if(kind==='flat'){b.box(w+.5,.25,d+.5,'#6d6a62',0,2.6,0,{b:0});for(const s of[-1,1]){b.box(w+.6,.45,.25,col,0,2.6,s*(d/2+.2));b.box(.25,.45,d+.6,col,s*(w/2+.2),2.6,0)}

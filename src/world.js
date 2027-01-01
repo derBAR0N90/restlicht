@@ -46,7 +46,7 @@ export class World{
    if(c.r){const d=hyp(lx,lz)||.01,m=c.r*s+r-d;if(m<=0)continue;px=lx/d*m;pz=lz/d*m}
    else{const ax=Math.abs(lx)-c.hw,az=Math.abs(lz)-c.hd;if(ax>=r||az>=r)continue;if(ax<=0&&az<=0){if(ax>az)px=(lx<0?-1:1)*(r-ax);else pz=(lz<0?-1:1)*(r-az)}else{const qx=Math.max(0,ax),qz=Math.max(0,az),d=hyp(qx,qz);if(d>=r)continue;const m=(r-d)/(d||.01);px=qx*m*Math.sign(lx);pz=qz*m*Math.sign(lz)}}
    e.x+=px*co+pz*si;e.z+=-px*si+pz*co}});
-  e.x=clamp(e.x,-604,604);e.z=clamp(e.z,-1020,188)}
+  e.x=clamp(e.x,4-HALF,SIZE-HALF-4);e.z=clamp(e.z,4-ZH,SIZE-ZH-4)}
  wade(x,z){return this.height(x,z)}
  los(x0,z0,x1,z1){const d=hyp(x1-x0,z1-z0),n=Math.ceil(d/.7);for(let i=1;i<n;i++){const t=i/n;if(this.tall[this.ix(lerp(x0,x1,t),lerp(z0,z1,t))]>0)return false}return true}
  houseAt(x,z){return this.houses.find(h=>x>h.x0&&x<h.x1&&z>h.z0&&z<h.z1)}

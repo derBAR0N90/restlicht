@@ -89,3 +89,8 @@ body:not(.touch) #bld .it{flex-wrap:wrap;overflow:visible}
 #bld .mini .tip{flex-direction:column;gap:3px;margin-top:2px;font-size:13px}#bld .mini .tip span{margin:0!important;white-space:normal}#bld .full .tip{flex-wrap:wrap;gap:4px 16px}
 .bldg:not(.touch) #feed{right:148px}
 @keyframes bldin{from{opacity:.2;transform:translateX(24px)}}
+.wl .q{width:100%;margin-bottom:6px}.cats .q,.wl .q{flex:1 1 190px;min-width:150px;background:var(--bg2);border:1px solid var(--ln);border-radius:6px;color:var(--tx);padding:6px 10px;font:inherit;font-size:16px}.r.al{opacity:.82}.r.al small{color:#ffcf7a}#det .us{font-size:13.5px;color:var(--mut);margin-top:12px}.rl>button{min-height:44px}
+#body{position:relative}.mz{position:absolute;right:16px;bottom:16px;display:flex;flex-direction:column;gap:6px}#mapc{touch-action:none;cursor:grab}#mapc:active{cursor:grabbing}.eq{flex-wrap:wrap}#det{overflow-y:auto}
+#held b{margin-left:12px}
+#ttl h1{line-height:0;margin:0 0 0 -14px}#ttl h1 img{width:min(620px,100%,76vh);height:auto}#ttl p.tag{font-size:23px;font-weight:700;color:#f0a95a;margin:4px 0 0;letter-spacing:.02em}#ttl p.tag+p{margin-top:8px}
+@media(max-height:860px){#ttl h1 img{width:min(480px,100%,62vh)}#ttl p.tag{font-size:20px}}@media(max-height:520px){#ttl h1 img{width:min(250px,56vh)}#ttl p.tag{font-size:16px}#ttl p.tag+p{margin:4px 0 10px}}

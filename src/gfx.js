@@ -5,7 +5,7 @@ import {RenderPass} from 'three/examples/jsm/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import {ShaderPass} from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import {OutputPass} from 'three/examples/jsm/postprocessing/OutputPass.js';
-import {rng,fbm,vnoise,clamp,lerp,SIZE,HALF,ZH,ZM,G,smooth} from './util.js';
+import {rng,fbm,vnoise,clamp,lerp,SIZE,HALF,ZH,XM,ZM,G,smooth} from './util.js';
 
 /* ---------- Geometrie-Baukasten: alles wird aus Grundkörpern mit Vertexfarben modelliert ---------- */
 const V=new T.Vector3(),N=new T.Vector3(),M4=new T.Matrix4(),N3=new T.Matrix3(),Q=new T.Quaternion(),EU=new T.Euler(),P=new T.Vector3(),S=new T.Vector3(),C=new T.Color();
@@ -131,7 +131,7 @@ diffuseColor.rgb=k;bmp=a.r*(1.-sp.g)*.7+a.g*.5;`)
   .replace('#include <normal_fragment_maps>',`{vec2 e2=vec2(.035,0.);float hx=texture2D(uDet,(vW.xz+e2.xy)*.16).r-texture2D(uDet,(vW.xz-e2.xy)*.16).r;float hz=texture2D(uDet,(vW.xz+e2.yx)*.16).g-texture2D(uDet,(vW.xz-e2.yx)*.16).g;
 normal=normalize(normal+(viewMatrix*vec4(-hx,0.,-hz,0.)).xyz*.45*(1.-pud));}`)};
  const me=new T.Mesh(g,m);me.receiveShadow=true;me.frustumCulled=false;me.userData.follow=follow;
- const wg=new T.PlaneGeometry(SIZE+400,SIZE+400);wg.rotateX(-Math.PI/2);wg.translate(0,0,ZM);
+ const wg=new T.PlaneGeometry(SIZE+400,SIZE+400);wg.rotateX(-Math.PI/2);wg.translate(XM,0,ZM);
  const wm=new T.MeshStandardMaterial({roughness:.18,transparent:true});
  wm.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{uH:{value:hTex}});
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;');
