@@ -94,3 +94,8 @@ body:not(.touch) #bld .it{flex-wrap:wrap;overflow:visible}
 #held b{margin-left:12px}
 #ttl h1{line-height:0;margin:0 0 0 -14px}#ttl h1 img{width:min(620px,100%,76vh);height:auto}#ttl p.tag{font-size:23px;font-weight:700;color:#f0a95a;margin:4px 0 0;letter-spacing:.02em}#ttl p.tag+p{margin-top:8px}
 @media(max-height:860px){#ttl h1 img{width:min(480px,100%,62vh)}#ttl p.tag{font-size:20px}}@media(max-height:520px){#ttl h1 img{width:min(250px,56vh)}#ttl p.tag{font-size:16px}#ttl p.tag+p{margin:4px 0 10px}}
+/* Zustand und Aufgabe zusammen oben links */
+#tl{left:18px;top:16px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}#tl>#vit,#tl>#qs{position:static}#tl #fx{margin:7px 0 0;flex-wrap:wrap}#tl #fx:empty{display:none}
+@media(max-width:900px){#tl{left:10px;top:10px;gap:8px}}
+@media(max-height:520px)and (max-width:950px){.touch #tl{flex-direction:row;gap:12px}.touch #tl>#qs{width:max(150px,calc(50vw - 262px))}.touch #joy{bottom:26px}.touch #tG{bottom:26px}.touch.bldg #joy{bottom:26px}}
+@media(max-width:900px)and (orientation:portrait){.touch #btm{top:222px}.touch #toast{top:272px}.touch #feed{top:278px}.touch #hot{bottom:22px}.touch.bldg #vit{display:block}.touch.bldg #hot{bottom:22px}}
