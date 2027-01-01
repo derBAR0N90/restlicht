@@ -130,8 +130,7 @@ O.b_pillar=b=>{b.aoH=1;b.box(.2,2.5,.2,WD,0,0,0);b.box(.36,.12,.36,ST2,0,0,0);fo
 O.b_stairs=b=>{b.ao=0;const an=-Math.atan2(2.7,4),L=Math.hypot(4,2.7);for(let i=0;i<10;i++)b.box(1.56,.08,.46,W1,0,(i+1)*.27-.08,-1.8+i*.4,{jit:.2});for(const s of[-1,1]){b.box(.1,.26,L,W2,s*.82,1.1,0,{rx:an});b.box(.08,.08,L*.75,W2,s*.82,2.44,.5,{rx:an});for(let i=1;i<5;i++)b.box(.08,.95,.08,WD,s*.82,.25+i*.6,-1.7+i*.85);b.box(.13,2.45,.13,WD,s*.82,0,1.85);b.box(.11,1.2,.11,WD,s*.82,0,.1)}};
 O.b_cstairs=b=>{b.ao=0;const R=1.94,e=a=>{const c=Math.cos(a),s=Math.sin(a),l=R/Math.max(c,s);return[.97-c*l,-.97+s*l]};for(let i=0;i<10;i++){const a=i*H/10,z=a+H/10,y=(i+.7)*.27;b.prism([[.97,-.97],e(a),e(z)],.07,W1,y-.07,{jit:.2});const q=e(z+.0);b.prism([[.97,-.97],e(a+.012),q],Math.min(.27,y-.07),W2,Math.max(0,y-.34),{jit:.1})}
  for(let i=0;i<7;i++)b.box(.05,2.3,.262,W1,.93,0,-.8+i*.275,{jit:.2,b:.01});b.box(.16,2.55,.16,WD,.89,0,-.89);b.box(.12,1.2,.12,WD,-.9,0,.9);b.box(.12,2.5,.12,WD,.9,0,.9)};
-O.b_slope=b=>{b.ao=0;tiles(b,2,1.2,2.62,1);for(const s of[-1,1]){b.box(.08,1.2,2,W1,s*.96,2.56,0,{b:0,warp:v=>{if(v.y>0)v.y=-.6+1.2*(1-v.z)/2}});b.box(.1,.1,2.33,WD,s*.7,3.08,0,{rx:Math.atan2(1.2,2),b:0})}};
-O.b_slope2=b=>{O.b_slope(b);for(const s of[-1,1])b.box(.08,1.22,2,W1,s*.96,1.36,0,{b:0,jit:.15})};
+O.b_slope=b=>{b.ao=0;tiles(b,2,1.2,2.62,1);for(const s of[-1,1]){b.box(.08,1.2,2,W1,s*.96,2.56,0,{b:0,warp:v=>{if(v.y>0)v.y=-.6+1.2*(1-v.z)/2}});b.box(.1,.1,2.33,WD,s*.7,3.08,0,{rx:Math.atan2(1.2,2),b:0})}b.box(1.96,1.17,.08,W1,0,2.56,-.95,{b:0,jit:.15})};
 O.b_ridge=b=>{b.ao=0;tiles(b,1.08,.8,2.6,1.08);tiles(b,-1.08,.8,2.6,-1.08);for(const s of[-1,1])for(const t of[-1,1])b.box(.08,.8,1,W1,s*.96,2.56,t*.5,{b:0,warp:v=>{if(v.y>0)v.y=-.4+.8*(t>0?.5-v.z:.5+v.z)}});b.box(2.1,.1,.22,W2,0,3.38,0)};
 O.b_hip=b=>{b.ao=0;const n=8,an=Math.atan2(1.2,2);for(let i=0;i<n;i++){const t=(i+.5)/n,q=1-2*t,y=2.62+1.2*t;b.box(2.06,.06,.36,i%2?TILE:TILE2,0,y,q,{rx:an+.05,b:0,jit:.18,warp:v=>{if(v.x>0)v.x=q+.04}});b.box(.36,.06,2.06,i%2?TILE:TILE2,q,y,0,{rz:-an-.05,b:0,jit:.18,warp:v=>{if(v.z>0)v.z=q+.04}})}
  b.box(.08,1.2,2,W1,-.96,2.56,0,{b:0,warp:v=>{if(v.y>0)v.y=-.6+1.2*(1-v.z)/2}});b.box(2,1.2,.08,W1,0,2.56,-.96,{b:0,warp:v=>{if(v.y>0)v.y=-.6+1.2*(1-v.x)/2}})};
@@ -296,8 +295,10 @@ O.b_wtfound=b=>{b.ao=0;b.box(1.98,.3,1.98,WD,0,-.18,0,{b:0,warp:v=>{if(v.x>0)v.x
 O.b_wfound_m=b=>{O.b_found(b)};O.b_wtfound_m=b=>{O.b_tfound(b)};O.b_floor_m=b=>{O.b_sfloor(b)};
 addO(O,{});
 const TONED=new Set(['b_wfound_m','b_wtfound_m','b_floor_m']);
+// Seitenwände unter einem angehobenen Dachteil
+const skirt=(b,h,tri)=>{const y=2.62-h;for(const s of tri?[-1]:[-1,1]){b.box(.08,h,2,W1,s*.96,y,0,{b:0,jit:.15});b.box(2,h,.08,W1,0,y,s*.96,{b:0,jit:.15})}if(tri)b.box(2.8,h,.08,W1,0,y,0,{ry:H/2,b:0,jit:.15})};
 // ohne eigenes Modell: Holzform in Stein- oder Metallfarben
-const mk=(n,b)=>{const q=/^(.+)_([sm])(L?)$/.exec(n);if(q&&(!O[n]||TONED.has(n)))b.tone=q[2]==='s'?TS:TM;(O[n]||O[q[1]+q[3]])(b)};
+const mk=(n,b)=>{const i=n.indexOf('#');if(i>0){mk(n.slice(0,i),b);return skirt(b,+n.slice(i+1)*1.2,/troof/.test(n))}const q=/^(.+)_([sm])(L?)$/.exec(n);if(q&&(!O[n]||TONED.has(n)))b.tone=q[2]==='s'?TS:TM;(O[n]||O[q[1]+q[3]])(b)};
 export const objGeo=n=>cache['o'+n]??=(()=>{const b=new Geo([...n].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7));mk(n,b);return b.build()})();
 export const itemGeo=n=>cache['i'+n]??=(()=>{const b=new Geo(9);b.aoH=.35;const m=ITEM[n]?.m;I[n]?I[n](b):m?SH[m[0]](b,...m.slice(1)):b.box(.4,.4,.4,'#8b9396',0,0,0);return b.build()})();
 export const wearGeo=(k,id)=>cache['w'+k+id]??=(()=>{const b=new Geo(5);b.ao=0;const m=ITEM[id].m,c=m[1],d=typeof m[2]==='string'?m[2]:undefined;WEARM[k](b,c,d,/boot/i.test(id)||['hikeboot','leatherb','rubberb'].includes(id));return b.build()})();

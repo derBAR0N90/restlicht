@@ -1,8 +1,12 @@
 import * as T from 'three';
 import {G,SIZE,HALF,ZH,hyp,clamp,hash,vnoise,R,lerp} from './util.js';import {Pool,MAT,U} from './gfx.js';import {objGeo,itemGeo} from './models.js';import {OBJ} from './defs.js';
-export const LV=2.7,FH=.18;const CS=8,NC=SIZE/CS;const M=new T.Matrix4(),Q=new T.Quaternion(),P=new T.Vector3(),S=new T.Vector3(),UP=new T.Vector3(0,1,0),E=new T.Euler();
-// zweite Reihe einer Dachschräge hat ein eigenes, höheres Modell
-export const geoOf=(t,fy)=>fy>.5&&OBJ[t].base==='b_slope'?t.replace('b_slope','b_slope2'):t;
+export const LV=2.7,FH=.18,RH=1.2,FLOORS=6;const CS=8,NC=SIZE/CS;const M=new T.Matrix4(),Q=new T.Quaternion(),P=new T.Vector3(),S=new T.Vector3(),UP=new T.Vector3(0,1,0),E=new T.Euler();
+// angehobene Dachteile bekommen Seitenwände bis zur Traufe: '#2' heißt zwei Dachreihen höher
+export const geoOf=(t,fy)=>fy>.5&&OBJ[t].sl==='roof'?t+'#'+Math.round(fy/RH):t;
+// Höhe eines Dachteils an einem Punkt seiner eigenen Fläche, x und z von -1 bis 1
+const rise=(t,x,z)=>{const b=OBJ[t].base;return b==='b_slope'?RH*(1-z)/2:b==='b_hip'?RH*(1-Math.max(x,z))/2:0};
+// gilt ein Kollisionskörper auf Ebene L? c.lv zählt ab der Ebene des Bauteils, 2 heißt beide
+const onLv=(o,c,L)=>{const b=o.lv||0;return c.lv===undefined?b===L:c.lv===2?L===b||L===b+1:L===b+c.lv};
 export class World{
  constructor(gen,sc){Object.assign(this,gen);this.sc=sc;this.cells=Array.from({length:NC*NC},()=>new Set());this.solid=new Uint8Array(SIZE*SIZE);this.brk=new Uint8Array(SIZE*SIZE);this.tall=new Uint8Array(SIZE*SIZE);this.dr=new Uint8Array(SIZE*SIZE);this.pbase=new Uint8Array(SIZE*SIZE);
   this.cm=new Map();this.stairs=new Set();this.pools={};this.wob=new Set();this.placed=new Set();this.dirty=true;this.vc=[1e9,1e9];this.lights=new Set();this.nextId=1e6;
@@ -16,18 +20,30 @@ export class World{
  cellsOf(o){const b=OBJ[o.t].b;if(b==='stair'&&!OBJ[o.t].turn){const s=Math.sin(o.r),c=Math.cos(o.r);return[[o.x-s,o.z-c],[o.x+s,o.z+c]]}return b==='cell'||b==='stair'?[[o.x,o.z]]:[]}
  rec(x,z){return this.cm.get(this.ck(x,z))||[]}
  slot(x,z,sl,lv){for(const o of this.rec(x,z))if(OBJ[o.t].sl===sl&&(lv===undefined||(o.lv||0)===lv))return o;return null}
- up(x,z){return!!(this.slot(x,z,'deck')||this.slot(x,z,'stair'))}
- cover(x,z,sl){for(const o of this.rec(x,z))if(OBJ[o.t].sl===sl){if(!OBJ[o.t].tri)return o;const[a,b]=this.local(o,{},x,z);if(a+b<.2)return o}return null}
- stairAt(x,z){for(const o of this.rec(x,z))if(OBJ[o.t].sl==='stair'){const l=this.local(o,{},x,z);if(OBJ[o.t].turn)return[o,clamp(Math.atan2(l[1]+1,1-l[0])/(Math.PI/2))];if(Math.abs(l[0])<.95&&Math.abs(l[1])<=2)return[o,clamp((l[1]+2)/4)]}return null}
- near1(x,z){let b=null,bd=30;for(const o of this.stairs){const d=hyp(o.x-x,o.z-z);if(d<bd){bd=d;b=o}}return b}
+ // trägt das Feld eine Figur oder ein Bauteil auf Ebene lv?
+ up(x,z,lv){return!!(this.slot(x,z,'deck',lv-1)||this.slot(x,z,'stair',lv-1))}
+ // Ebene, auf der das Dach eines Feldes sitzt: über der obersten Decke
+ top(x,z){let l=0;for(const o of this.rec(x,z))if(OBJ[o.t].sl==='deck'||OBJ[o.t].sl==='stair')l=Math.max(l,(o.lv||0)+1);return l}
+ // wie hoch muss ein Dachteil sitzen, damit es an seine Nachbarn anschließt?
+ roofFit(x,z,t,r,lv){const v=new Map(),h=(o,a,b)=>{const c=Math.cos(o.r),s=Math.sin(o.r),X=a-o.x,Z=b-o.z;return(o.fy||0)+rise(o.t,X*c-Z*s,X*s+Z*c)},me={t,x,z,r,fy:0};
+  for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const o=this.slot(x+a*2,z+b*2,'roof',lv);if(!o)continue;const p=[x+a+b,z+b+a],q=[x+a-b,z+b-a],d=h(o,...p)-h(me,...p),e=h(o,...q)-h(me,...q);if(Math.abs(d-e)<.05&&d>-.05){const k=Math.round(d/RH);v.set(k,(v.get(k)||0)+1)}}
+  let k=0,n=0;for(const[a,b]of v)if(b>n||b===n&&a>k){k=a;n=b}return Math.min(k,6)*RH}
+ cover(x,z,sl,lv){for(const o of this.rec(x,z))if(OBJ[o.t].sl===sl&&(lv===undefined||(o.lv||0)===lv)){if(!OBJ[o.t].tri)return o;const[a,b]=this.local(o,{},x,z);if(a+b<.2)return o}return null}
+ stairAt(x,z,f){for(const o of this.rec(x,z))if(OBJ[o.t].sl==='stair'&&(!f||f(o))){const l=this.local(o,{},x,z);if(OBJ[o.t].turn)return[o,clamp(Math.atan2(l[1]+1,1-l[0])/(Math.PI/2))];if(Math.abs(l[0])<.95&&Math.abs(l[1])<=2)return[o,clamp((l[1]+2)/4)]}return null}
+ near1(x,z,lv){let b=null,bd=30;for(const o of this.stairs){if((o.lv||0)!==lv)continue;const d=hyp(o.x-x,o.z-z);if(d<bd){bd=d;b=o}}return b}
  // Punkt auf der Lauflinie: l=-2 unten, l=2 oben, darüber hinaus geradeaus weiter
  onStair(o,l){if(OBJ[o.t].turn){const a=clamp((l+2)/4)*Math.PI/2,r=1.02,x=1-Math.cos(a)*r+Math.max(0,l-2),z=-1+Math.sin(a)*r+Math.min(0,l+2),c=Math.cos(o.r),s=Math.sin(o.r);return[o.x+x*c+z*s,o.z-x*s+z*c]}return[o.x+Math.sin(o.r)*l,o.z+Math.cos(o.r)*l]}
  // nächstes Ziel für jemanden, der über Treppe o hinauf (up) oder hinunter will
- stairGoal(o,e,up){const[x,z]=this.local(o,{},e.x,e.z);if(OBJ[o.t].turn){const t=e.os?this.stairAt(e.x,e.z):null;if(t)return this.onStair(o,-2+t[1]*4+(up?1.3:-1.3));return this.onStair(o,up?z<-.9&&Math.abs(x)<.5?-1:-2.6:x>.9&&Math.abs(z)<.5?1:2.6)}return this.onStair(o,up?e.os?2.8:-1:e.os?-1.6:Math.abs(x)<.55&&z>1.9?0:2.6)}
- roofed(x,z,lv=0){return!!(this.slot(x,z,'roof',lv?1:undefined)||!lv&&this.slot(x,z,'deck'))}
+ stairGoal(o,e,up){const[x,z]=this.local(o,{},e.x,e.z);if(OBJ[o.t].turn){const t=e.os?this.stairAt(e.x,e.z,q=>q===o):null;if(t)return this.onStair(o,-2+t[1]*4+(up?1.3:-1.3));return this.onStair(o,up?z<-.9&&Math.abs(x)<.5?-1:-2.6:x>.9&&Math.abs(z)<.5?1:2.6)}return this.onStair(o,up?e.os?2.8:e.lv&&(Math.abs(x)>.6||z>-1.9)?-2.7:-1:e.os?-2.8:Math.abs(x)<.55&&z>1.9?0:2.6)}
+ // Weg auf einer oberen Etage: nächstes Feld Richtung Ziel, um Treppenlöcher und geschlossene Wände herum
+ path(x,z,tx,tz,lv){const c=v=>Math.floor(v/2)*2+1,sx=c(x),sz=c(z);let q=[[c(tx),c(tz)]];if(q[0][0]===sx&&q[0][1]===sz)return null;const seen=new Set([this.ck(...q[0])]);
+  const wall=(a,b)=>{let w=false;this.near(a,b,1,o=>{const d=OBJ[o.t];if(o.p&&d.b==='edge'&&!d.door&&(o.lv||0)===lv&&d.cs.length===1&&Math.abs(o.x-a)<.1&&Math.abs(o.z-b)<.1)w=true});return w};
+  for(let i=0;i<q.length&&i<300;i++){const[a,b]=q[i];for(const[u,v]of[[2,0],[-2,0],[0,2],[0,-2]]){const X=a+u,Z=b+v,k=this.ck(X,Z);if(seen.has(k)||wall(a+u/2,b+v/2))continue;if(X===sx&&Z===sz)return[a,b];if(!this.slot(X,Z,'deck',lv-1)||this.slot(X,Z,'stair',lv))continue;seen.add(k);q.push([X,Z])}}return null}
+ roofed(x,z,lv=0){for(const o of this.rec(x,z)){const s=OBJ[o.t].sl;if((s==='roof'||s==='deck')&&(o.lv||0)>=lv)return true}return false}
  // Etage und Höhe einer Figur nachführen
- level(e,dt){let y=0,s=this.stairs.size?this.stairAt(e.x,e.z):null;if(s&&!e.lv&&!e.os&&s[1]>.55)s=null;if(s){e.os=s[0];e.lv=s[1]>.5?1:0;y=Math.max(s[1]*LV,s[1]<.1&&this.cover(e.x,e.z,'found')?FH:0)}else{e.os=null;if(e.lv&&!this.cover(e.x,e.z,'deck'))e.lv=0;y=e.lv?LV:this.cm.size&&this.cover(e.x,e.z,'found')?FH:0}e.y=(e.y||0)+clamp(y-(e.y||0),-8*dt,8*dt)}
- oy(o){return(o.lv?LV:0)+(o.fy||0)}
+ level(e,dt){let y=0,s=null;const L=e.lv||0;if(this.stairs.size){if(e.os)s=this.stairAt(e.x,e.z,o=>o===e.os);if(!s){s=this.stairAt(e.x,e.z,o=>(o.lv||0)===L);if(s&&s[1]>.55)s=null}if(!s&&L)s=this.stairAt(e.x,e.z,o=>(o.lv||0)===L-1)}
+  if(s){const b=s[0].lv||0;e.os=s[0];e.lv=b+(s[1]>.5?1:0);y=Math.max((b+s[1])*LV,!b&&s[1]<.1&&this.cover(e.x,e.z,'found')?FH:0)}else{e.os=null;while(e.lv&&!this.cover(e.x,e.z,'deck',e.lv-1))e.lv--;y=e.lv?e.lv*LV:this.cm.size&&this.cover(e.x,e.z,'found')?FH:0}e.y=(e.y||0)+clamp(y-(e.y||0),-8*dt,8*dt)}
+ oy(o){return(o.lv||0)*LV+(o.fy||0)}
  // Kollisionskörper eines Objekts in Weltkoordinaten
  cols(o){const d=OBJ[o.t];let l=d.cs;if(d.door){l=d.b?d.cs:[];if(!o.open)l=l.concat(d.b?[d.lc]:d.cs)}return l}
  link(o){this.cell(o.x,o.z).add(o);o.cc=this.cell(o.x,o.z);const d=OBJ[o.t];if(o.p){this.placed.add(o);for(const[x,z]of this.cellsOf(o)){const k=this.ck(x,z);this.cm.has(k)||this.cm.set(k,new Set());this.cm.get(k).add(o)}if(d.b==='stair')this.stairs.add(o)}if(d.lightY||d.st==='fire')this.lights.add(o);this.nav(o,1)}
@@ -38,11 +54,11 @@ export class World{
  near(x,z,r,f){const a0=clamp((x-r+HALF-4)/CS|0,0,NC-1),a1=clamp((x+r+HALF+4)/CS|0,0,NC-1),b0=clamp((z-r+ZH-4)/CS|0,0,NC-1),b1=clamp((z+r+ZH+4)/CS|0,0,NC-1);for(let b=b0;b<=b1;b++)for(let a=a0;a<=a1;a++)for(const o of this.cells[b*NC+a])f(o)}
  local(o,c,x,z){const co=Math.cos(o.r),si=Math.sin(o.r),dx=x-o.x,dz=z-o.z;return[dx*co-dz*si-(c.x||0),dx*si+dz*co-(c.z||0)]}
  // Abstand Punkt -> Objektoberfläche
- dist(o,x,z,L){let b=1e9;let cs=this.cols(o);if(L!==undefined){cs=cs.filter(c=>{const q=c.lv??(o.lv||0);return q===2||q===L});if(!cs.length)return 1e9}const s=o.s||1;if(!cs.length)return Math.max(0,hyp(o.x-x,o.z-z)-.35);for(const c of cs){const[lx,lz]=this.local(o,c,x,z);b=Math.min(b,c.r?hyp(lx,lz)-c.r*s:hyp(Math.max(0,Math.abs(lx)-c.hw),Math.max(0,Math.abs(lz)-c.hd)))}return b}
+ dist(o,x,z,L){let b=1e9;let cs=this.cols(o);if(L!==undefined){cs=cs.filter(c=>onLv(o,c,L));if(!cs.length)return 1e9}const s=o.s||1;if(!cs.length)return Math.max(0,hyp(o.x-x,o.z-z)-.35);for(const c of cs){const[lx,lz]=this.local(o,c,x,z);b=Math.min(b,c.r?hyp(lx,lz)-c.r*s:hyp(Math.max(0,Math.abs(lx)-c.hw),Math.max(0,Math.abs(lz)-c.hd)))}return b}
  // Kreis aus allen Hindernissen schieben
  // größte Ausdehnung der Kollision je Bauteiltyp, zum schnellen Aussortieren
  reach(o){const d=OBJ[o.t];if(d.rch===undefined){d.rch=d.door?3:0;for(const c of this.cols(o))d.rch=Math.max(d.rch,hyp(c.x||0,c.z||0)+(c.r||hyp(c.hw,c.hd)))}return d.rch*(o.s||1)}
- collide(e,r){for(let it=0;it<2;it++)this.near(e.x,e.z,3,o=>{const rr=this.reach(o)+r;if(Math.abs(o.x-e.x)>rr||Math.abs(o.z-e.z)>rr)return;const cs=this.cols(o);if(!cs.length)return;const s=o.s||1;for(const c of cs){const q=c.lv??(o.lv||0);if(q!==2&&q!==(e.lv||0))continue;const co=Math.cos(o.r),si=Math.sin(o.r);let[lx,lz]=this.local(o,c,e.x,e.z);let px=0,pz=0;
+ collide(e,r){for(let it=0;it<2;it++)this.near(e.x,e.z,3,o=>{const rr=this.reach(o)+r;if(Math.abs(o.x-e.x)>rr||Math.abs(o.z-e.z)>rr)return;const cs=this.cols(o);if(!cs.length)return;const s=o.s||1;for(const c of cs){if(!onLv(o,c,e.lv||0))continue;const co=Math.cos(o.r),si=Math.sin(o.r);let[lx,lz]=this.local(o,c,e.x,e.z);let px=0,pz=0;
    if(c.r){const d=hyp(lx,lz)||.01,m=c.r*s+r-d;if(m<=0)continue;px=lx/d*m;pz=lz/d*m}
    else{const ax=Math.abs(lx)-c.hw,az=Math.abs(lz)-c.hd;if(ax>=r||az>=r)continue;if(ax<=0&&az<=0){if(ax>az)px=(lx<0?-1:1)*(r-ax);else pz=(lz<0?-1:1)*(r-az)}else{const qx=Math.max(0,ax),qz=Math.max(0,az),d=hyp(qx,qz);if(d>=r)continue;const m=(r-d)/(d||.01);px=qx*m*Math.sign(lx);pz=qz*m*Math.sign(lz)}}
    e.x+=px*co+pz*si;e.z+=-px*si+pz*co}});
@@ -58,7 +74,7 @@ export class World{
   if(o.w){const w=o.w,k=Math.exp(-w.t*7)*Math.sin(w.t*32)*.075*w.p*(d.fol?1.5:d.wall?.25:1);E.set(w.dz*k,0,-w.dx*k);Q.setFromEuler(E).multiply(new T.Quaternion().setFromAxisAngle(UP,o.r));y+=Math.max(0,Math.exp(-w.t*9)*.03)}
   if(leaf){const a=o.r+(o.la||0),c=Math.cos(o.r),n=Math.sin(o.r),hx=d.b?-.78:-.73;return out.compose(P.set(o.x+hx*c,this.oy(o),o.z-hx*n),Q.setFromAxisAngle(UP,a),S.set(1,1,1))}
   return out.compose(P.set(o.x,y,o.z),Q,S.set(s,s,s))}
- pool(t){return this.pools[t]??=new Pool(this.sc,objGeo(t),OBJ[t]?.fol?MAT.fol:OBJ[t]?.wall?MAT.wall:OBJ[t]?.roof||/^b_slope2/.test(t)?MAT.roof:MAT.std,16,!OBJ[t]?.flat)}
+ pool(t){return this.pools[t]??=new Pool(this.sc,objGeo(t),OBJ[t]?.fol?MAT.fol:OBJ[t]?.wall?MAT.wall:OBJ[t]?.roof||t.includes('#')?MAT.roof:MAT.std,16,!OBJ[t]?.flat)}
  update(dt,fx,fz,zoom){
   for(const o of this.wob){o.w.t+=dt;if(o.w.t>.7){o.w=null;this.wob.delete(o)}}
   for(const o of this.placed)if(OBJ[o.t].door)this.door(o,dt);if(this.vis)for(const o of this.vis)if(OBJ[o.t].door&&!o.p)this.door(o,dt);
@@ -71,7 +87,7 @@ export class World{
   const old=this.cutHouse,sw=old&&old!==nh&&!ho&&!rc&&this.inF>0;if(!sw){if(old!==nh&&nh&&!(ho&&!old))this.inF=0;this.cutHouse=nh}const ch=this.cutHouse;U.uSd.value=ch&&!ho?1:0;
   if(ch)U.uIn.value.set(ch.x0,ch.z0,ch.x1,ch.z1);else if(rc)U.uIn.value.set(p.x-14,p.z-14,p.x+14,p.z+14);
   this.inF=clamp(this.inF+dt*(sw?-7:ch||rc?4:-4));U.uWF.value=ch?Math.min(1,this.inF):0;U.uInF.value=rc?Math.min(this.inF,1)*1.01:this.inF*1.01;let mk=1;for(const h of this.houses){const ax=Math.abs(h.cx-fx),az=Math.abs(h.cz-fz),near=ax<60&&az<60;if(!h.roof&&ax<90&&az<90&&(mk-->0||ax<34&&az<34)){const m=h.roof=new T.Mesh(h.mk(),MAT.roof);m.position.set(h.cx,0,h.cz);m.castShadow=m.receiveShadow=true;this.sc.add(m)}if(h.roof){h.roof.visible=near;h.roof.castShadow=h!==ch}}
-  for(const k in this.pools)if(OBJ[k]?.roof||/^b_slope2/.test(k))this.pools[k].me.castShadow=!rc}
+  for(const k in this.pools)if(OBJ[k]?.roof||k.includes('#'))this.pools[k].me.castShadow=!rc}
  door(o,dt){const tg=o.open?1.75:0;o.la??=tg;if(Math.abs(o.la-tg)>.01){o.la=lerp(o.la,tg,clamp(dt*9));this.anim=true}}
  fill(grass){const[fx,fz]=this.vc,vz=Math.max(1,this.vz/20);
   // Hülle des gedrehten Ausschnitts: 34 m seitlich, 36 m nach hinten, 24 m nach vorn
