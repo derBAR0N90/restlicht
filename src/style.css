@@ -99,3 +99,7 @@ body:not(.touch) #bld .it{flex-wrap:wrap;overflow:visible}
 @media(max-width:900px){#tl{left:10px;top:10px;gap:8px}}
 @media(max-height:520px)and (max-width:950px){.touch #tl{flex-direction:row;gap:12px}.touch #tl>#qs{width:max(150px,calc(50vw - 262px))}.touch #joy{bottom:26px}.touch #tG{bottom:26px}.touch.bldg #joy{bottom:26px}}
 @media(max-width:900px)and (orientation:portrait){.touch #btm{top:222px}.touch #toast{top:272px}.touch #feed{top:278px}.touch #hot{bottom:22px}.touch.bldg #vit{display:block}.touch.bldg #hot{bottom:22px}}
+/* Inventar, Bauen, Menü am Handy untereinander */
+.touch #btm{flex-direction:column;align-items:stretch;gap:5px}.touch #btm button{text-align:center;min-width:84px}.touch #toast{top:128px}
+@media(max-width:900px)and (orientation:portrait){.touch #btm{width:auto}.touch #toast{top:346px}}
+@media(max-height:520px)and (max-width:950px){.touch #feed{top:132px}}@media(max-width:900px)and (orientation:portrait){.touch #feed{top:402px}}
